@@ -99,46 +99,13 @@ static int __stdcall Hook_DongleGetKeyId(char* out, int) {
 }
 
 // ---------------------------------------------------------------- process master (amMaster)
-bool IsTestModeProcess() {
-    // Gametest.bat starts the game as "game.exe T"
-    const char* cl = GetCommandLineA();
-    const char* p = cl;
-    if (*p == '"') { p = strchr(p + 1, '"'); p = p ? p + 1 : cl + strlen(cl); }
-    else while (*p && *p != ' ') p++;
-    while (*p == ' ') p++;
-    return (p[0] == 'T' || p[0] == 't') && (p[1] == 0 || p[1] == ' ');
-}
 static int __stdcall Hook_MasterGetProcessCount(int* out, int, int) {
     if (out) *out = 1;
     return 0;
 }
-// The game calls this while shutting down. next == 3 means "switch mode": on the cabinet the process
-// master then relaunches Game.exe in test mode ("Game.exe T") or back in game mode. Do that ourselves.
-static bool s_relaunched = false;
+// The game calls this while shutting down, to hand over to the cabinet's process master. There isn't one here.
 static int __stdcall Hook_MasterExit(int next, int arg) {
-    if (next == 3 && !s_relaunched) {
-        s_relaunched = true;
-        bool inTest = IsTestModeProcess();
-        char exe[MAX_PATH];
-        GetModuleFileNameA(nullptr, exe, MAX_PATH);
-        std::string cmd = std::string("\"") + exe + "\"" + (inTest ? "" : " T");
-        // The game will not start while another copy is still running, so the new copy waits for us to exit.
-        char pid[16];
-        snprintf(pid, sizeof(pid), "%lu", GetCurrentProcessId());
-        SetEnvironmentVariableA("DRPORT_WAIT_PID", pid);
-        STARTUPINFOA si{};
-        si.cb = sizeof(si);
-        PROCESS_INFORMATION pi{};
-        BOOL ok = CreateProcessA(exe, &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, g_gameDir.c_str(), &si, &pi);
-        Log("mode switch: relaunching in %s mode -> %s", inTest ? "game" : "test", ok ? "ok" : "FAILED");
-        if (ok) {
-            AllowSetForegroundWindow(pi.dwProcessId); // let the new copy take focus
-            CloseHandle(pi.hThread);
-            CloseHandle(pi.hProcess);
-        }
-    } else {
-        Log("amMasterExitA(%d, %d)", next, arg);
-    }
+    Log("amMasterExitA(%d, %d)", next, arg);
     return 0;
 }
 

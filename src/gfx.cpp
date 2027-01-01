@@ -194,7 +194,7 @@ static DWORD WINAPI DesktopIconThread(LPVOID) {
         }
     }
     // Only ever on the first run: if the shortcut is later moved or deleted, leave it that way.
-    if (!g_cfg.shortcutCreated && SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) {
+    if (!g_cfg.shortcutCreated && !g_separateGame && SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) {
         IShellLinkA* sl = nullptr;
         if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkA, (void**)&sl))) {
             std::string exe = g_gameDir + "Game.exe";
@@ -262,18 +262,6 @@ static LRESULT CALLBACK PortWndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     if (msg == WM_SYSCOMMAND && (wp & 0xFFF0) == SC_KEYMENU) return 0; // no Alt menu beep
     return CallWindowProcA(s_origProc, h, msg, wp, lp);
-}
-
-// ================================================================ focus after a test/game mode relaunch
-bool g_wantForeground = false;
-static void TakeForeground() {
-    if (!g_hwnd || GetForegroundWindow() == g_hwnd) return;
-    // A tap of Alt lets a background process claim the foreground (the menu it would open is suppressed).
-    keybd_event(VK_MENU, 0, 0, 0);
-    keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0);
-    SetForegroundWindow(g_hwnd);
-    BringWindowToTop(g_hwnd);
-    SetFocus(g_hwnd);
 }
 
 // ================================================================ frame pacing
@@ -614,11 +602,6 @@ static HRESULT STDMETHODCALLTYPE Hook_Present(IDirect3DDevice9* dev, const RECT*
     } else if (clipped) {
         ClipCursor(nullptr);
         clipped = false;
-    }
-    static int frames = 0;
-    if (g_wantForeground && ++frames <= 120 && (frames == 1 || frames % 30 == 0)) {
-        TakeForeground();
-        if (GetForegroundWindow() == g_hwnd) g_wantForeground = false;
     }
     GameThreadFrame();
     InputFrame();

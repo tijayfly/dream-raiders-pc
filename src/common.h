@@ -12,8 +12,9 @@ void Log(const char* fmt, ...);
 void LogHex(const char* tag, const void* data, size_t len);
 
 // ---------------------------------------------------------------- paths
-extern std::string g_gameDir;   // folder containing Game.exe (with trailing '\')
-extern std::string g_portDir;   // g_gameDir + "port\"
+extern std::string g_gameDir;   // the player's game folder (with trailing '\')
+extern std::string g_portDir;   // "port\" next to the running Game.exe
+extern bool g_separateGame;     // the running Game.exe is a copy outside g_gameDir, which must not be written to
 
 // ---------------------------------------------------------------- config
 enum class DisplayMode { Borderless, Windowed };
@@ -81,7 +82,6 @@ void InstallDesktopIcon();
 
 // ---------------------------------------------------------------- modules
 bool VerifyGameExe();
-bool IsTestModeProcess();
 void ApplyCodePatches();
 void PokeGameState();           // free play (any thread)
 void GameThreadFrame();         // per-frame upkeep on the game thread (calibration, options)

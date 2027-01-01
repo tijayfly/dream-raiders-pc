@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- `DreamRaidersPC.exe` is rewritten to be smaller and simpler, as some antivirus programs wrongly flagged it.
+- It no longer makes folder links or checks the Shift key. To choose another game folder, delete `game-folder.txt`.
+- Under RecompLauncher, the game reads its data straight from your game folder. Nothing is copied except `Game.exe`.
+- Removed unused code from `d3d9.dll` that restarted the game for the old test mode.
+
 ## 1.1.0
 
 - New `DreamRaidersPC.exe`: choose your game folder once and it puts the port in place and starts the game.

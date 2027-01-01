@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 std::string g_gameDir, g_portDir;
+bool g_separateGame = false;
 HMODULE g_module = nullptr;
 
 static void Init() {
@@ -12,25 +13,20 @@ static void Init() {
     g_gameDir = exe;
     g_gameDir = g_gameDir.substr(0, g_gameDir.find_last_of("\\/") + 1);
     g_portDir = g_gameDir + "port\\";
+    // DreamRaidersPC.exe runs a copy of Game.exe from its own data folder under RecompLauncher, and names the
+    // player's folder here. The game then reads everything from there, and nothing is written to it.
+    char from[MAX_PATH];
+    DWORD n = GetEnvironmentVariableA("DRPORT_GAME_DIR", from, MAX_PATH);
+    if (n && n < MAX_PATH) {
+        g_gameDir = from;
+        if (g_gameDir.back() != '\\') g_gameDir += '\\';
+        g_separateGame = true;
+    }
     CreateDirectoryA(g_portDir.c_str(), nullptr);
     LogInit(g_portDir + "port.log");
     Log("Dream Raiders PC port v" PORT_VERSION_STR ", built " __DATE__ " " __TIME__);
-    Log("game folder: %s", g_gameDir.c_str());
+    Log("game folder: %s%s", g_gameDir.c_str(), g_separateGame ? " (read only)" : "");
     Log("command line: %s", GetCommandLineA());
-
-    // Relaunched for a test/game mode switch: wait until the previous copy has fully exited.
-    char pid[16];
-    if (GetEnvironmentVariableA("DRPORT_WAIT_PID", pid, sizeof(pid))) {
-        SetEnvironmentVariableA("DRPORT_WAIT_PID", nullptr);
-        extern bool g_wantForeground;
-        g_wantForeground = true;
-        HANDLE prev = OpenProcess(SYNCHRONIZE, FALSE, strtoul(pid, nullptr, 10));
-        if (prev) {
-            DWORD r = WaitForSingleObject(prev, 15000);
-            CloseHandle(prev);
-            Log("waited for previous copy (pid %s): %s", pid, r == WAIT_OBJECT_0 ? "exited" : "timed out");
-        }
-    }
 
     // The game loads Data\... relative to the working directory: make it the game folder.
     SetCurrentDirectoryA(g_gameDir.c_str());

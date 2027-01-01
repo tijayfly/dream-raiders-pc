@@ -33,7 +33,7 @@ Compared with running the game through emulation:
 2. Run `DreamRaidersPC.exe` and choose your Dream Raiders folder (the one with `Game.exe` and `Data` in it).
 
 It copies `d3d9.dll` next to your `Game.exe` and starts the game. It remembers the folder, so next time it goes straight
-in. To choose a different folder, hold Shift while starting it.
+in. To choose a different folder, delete `game-folder.txt` next to it.
 
 The first run creates a `port\` folder beside `Game.exe`, and a `Dream Raiders` shortcut that you can move anywhere.
 

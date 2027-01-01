@@ -214,6 +214,12 @@ static HANDLE WINAPI Hook_CreateFileA(LPCSTR name, DWORD acc, DWORD share, LPSEC
         Log("open %s -> %s", n.c_str(), p.c_str());
         return o_CreateFileA(p.c_str(), acc, share, sa, disp, flags, tmpl);
     }
+    if (g_separateGame && (acc & (GENERIC_WRITE | GENERIC_ALL | FILE_WRITE_DATA | FILE_APPEND_DATA)) && n.compare(0, 4, "\\\\.\\")) {
+        // Never write to the player's folder. (The game hasn't been seen trying to.)
+        std::string p = g_portDir + n.substr(n.find_last_of("\\/:") + 1);
+        Log("write to %s -> %s", n.c_str(), p.c_str());
+        return o_CreateFileA(p.c_str(), acc, share, sa, disp, flags, tmpl);
+    }
     HANDLE h = o_CreateFileA(name, acc, share, sa, disp, flags, tmpl);
     if (h != INVALID_HANDLE_VALUE) {
         // Boot/attract timeline for tuning the fast boot: scenes, movies, stage scripts.
@@ -230,6 +236,15 @@ static HANDLE WINAPI Hook_CreateFileA(LPCSTR name, DWORD acc, DWORD share, LPSEC
         SetLastError(e);
     }
     return h;
+}
+
+// The game switches to the folder its exe is in and builds its movie paths from that: point it at the player's folder.
+static DWORD(WINAPI* o_GetModuleFileNameA)(HMODULE, LPSTR, DWORD);
+static DWORD WINAPI Hook_GetModuleFileNameA(HMODULE m, LPSTR out, DWORD size) {
+    std::string p = g_gameDir + "Game.exe";
+    if (m || p.size() >= size) return o_GetModuleFileNameA(m, out, size);
+    memcpy(out, p.c_str(), p.size() + 1);
+    return (DWORD)p.size();
 }
 
 static HANDLE WINAPI Hook_CreateFileW(LPCWSTR wname, DWORD acc, DWORD share, LPSECURITY_ATTRIBUTES sa, DWORD disp,
@@ -578,6 +593,7 @@ void InstallImportHooks() {
     const char* k = "KERNEL32.dll";
     HOOK(k, CreateFileA);
     HOOK(k, CreateFileW);
+    if (g_separateGame) HOOK(k, GetModuleFileNameA);
     HOOK(k, DeviceIoControl);
     HOOK(k, CloseHandle);
     HOOK(k, GetCommModemStatus);
