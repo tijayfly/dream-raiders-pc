@@ -1,0 +1,29 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Dream Raiders",
+  "repo": "tijayfly/dream-raiders-pc",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Dream Raiders folder (RingWide version, Game.exe dated 1 August 2012)",
+      "help": "The folder with Game.exe and the Data folder in it. Nothing in it is changed.",
+      "formats": [{ "type": "folder" }],
+      "check": { "file": "Game.exe" }
+    }
+  ],
+  "start": {
+    "program": ["DreamRaidersPC.exe"],
+    "args": ["--game={input:game}", "--data={data}"],
+    "env": { "WINEDLLOVERRIDES": "d3d9=n,b" },
+    "opens": "game"
+  },
+  "saves": ["{data}/game/port/sram.bin", "{data}/game/port/eeprom.bin", "{data}/game/port/DreamRaidersPort.ini"],
+  "folders": { "logs": [{ "path": "{data}/game/port" }] },
+  "exit_codes": {
+    "20": "That folder doesn't have the version of Dream Raiders this port needs. Choose the folder with Game.exe (dated 1 August 2012) and the Data folder in it.",
+    "21": "The game's files couldn't be put in place. Check that the drive has free space and that the game isn't already running.",
+    "22": "Windows couldn't start the game. An antivirus may have blocked it."
+  }
+}

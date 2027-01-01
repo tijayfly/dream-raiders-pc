@@ -15,3 +15,9 @@ $CXX -O2 -std=c++17 -static -static-libgcc -static-libstdc++ -shared -o build/d3
   build/port_res.o d3d9.def -Wl,--enable-stdcall-fixup -Wl,--kill-at \
   -luser32 -lgdi32 -lwinmm -ldwmapi -lole32 -luuid -lshell32
 echo "built build/d3d9.dll"
+
+# The program players start: asks for the game folder, puts the DLL in and runs the game.
+${WINDRES:-i686-w64-mingw32-windres} -I. starter/starter.rc -O coff -o build/starter_res.o
+$CXX -O2 -std=c++17 -static -municode -mwindows -o build/DreamRaidersPC.exe starter/starter.cpp build/starter_res.o \
+  -DUNICODE -D_UNICODE -DWINVER=0x0601 -D_WIN32_WINNT=0x0601 -lole32 -luuid -lshell32 -lversion -s
+echo "built build/DreamRaidersPC.exe"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New `DreamRaidersPC.exe`: choose your game folder once and it puts the port in place and starts the game.
+- RecompLauncher support (`recomplauncher.json`): Easy Setup, save backups and logs. Your game folder isn't changed.
+- No changes to the port itself. Installing `d3d9.dll` by hand still works.
+
 ## 1.0.0 – 2026-11-17
 
 First release.

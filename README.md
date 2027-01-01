@@ -1,7 +1,7 @@
 # Dream Raiders – PC port
 
 A drop-in `d3d9.dll` that runs SEGA's 2012 RingWide light-gun game **Dream Raiders** natively on a Windows PC.
-You run the game's own `Game.exe` directly: no emulator, no launcher and no arcade hardware. The port stands in for
+It runs the game's own `Game.exe`: no emulator and no arcade hardware. The port stands in for
 the cabinet hardware, fixes what breaks above 720p, and adds PC-friendly controls, display options and a pause menu.
 
 **This repository contains no game data.** You need your own copy of the RingWide build of Dream Raiders
@@ -11,7 +11,7 @@ the cabinet hardware, fixes what breaks above 720p, and adds PC-friendly control
 
 Compared with running the game through emulation:
 
-- **Runs the original `Game.exe` directly.** Drop one DLL in and double-click; no loader, launcher or profile setup.
+- **Runs the original `Game.exe` directly.** Pick your game folder once and play; no emulator or profile setup.
 - **Native resolution, any size.** 2D and 3D render at your screen's resolution in 16:9, in a borderless or
   normal window of any size, letterboxed or stretched to fit.
 - **Mouse/Keyboard and gamepad built in.** Mouse aiming plus XInput pads with adjustable aim speed and deadzone. By default, Player 1
@@ -29,9 +29,19 @@ Compared with running the game through emulation:
 
 ## Install
 
-1. Copy `d3d9.dll` next to `Game.exe` (the one in the game's top-level folder, not `Prg\`).
-2. Run `Game.exe` directly (not `Game.bat`, which runs the arcade hardware check first).
-3. The first run creates a `port\` folder beside the exe, and a `Dream Raiders` shortcut that you can move anywhere.
+1. Extract the release zip anywhere.
+2. Run `DreamRaidersPC.exe` and choose your Dream Raiders folder (the one with `Game.exe` and `Data` in it).
+
+It copies `d3d9.dll` next to your `Game.exe` and starts the game. It remembers the folder, so next time it goes straight
+in. To choose a different folder, hold Shift while starting it.
+
+The first run creates a `port\` folder beside `Game.exe`, and a `Dream Raiders` shortcut that you can move anywhere.
+
+**By hand:** copy `d3d9.dll` next to `Game.exe` (the one in the game's top-level folder, not `Prg\`) and run `Game.exe`
+directly (not `Game.bat`, which runs the arcade hardware check first).
+
+**With RecompLauncher:** choose your game folder in Easy Setup. Nothing in that folder is changed: the game runs from
+`recompdata\game` in the port's own folder, and its settings and scores are in `recompdata\game\port`.
 
 To go back to another setup (e.g. TeknoParrot), rename or remove `d3d9.dll`. The two can't run from the same folder
 at the same time.
@@ -80,14 +90,16 @@ expected build, the port shows a warning and leaves the game unpatched.
 - **Input** (`src/input.cpp`): mouse and XInput, mapped onto the gun analog channels, plus rumble.
 - **Display and pause** (`src/gfx.cpp`, `src/overlay.cpp`): device and present hooks, scaling, the frame limiter,
   the loading screen, the icon, and the Dear ImGui pause menu.
+- **Starter** (`starter/starter.cpp`): `DreamRaidersPC.exe`, which finds the game, puts the DLL in place and runs it.
 
 ## Building
 
 ```sh
-./build.sh
+./build.sh      # build/d3d9.dll and build/DreamRaidersPC.exe
+./package.sh    # the same, packed as a release zip in release/
 ```
 
-This cross-compiles with mingw-w64 (`i686-w64-mingw32-g++` and `windres`) and outputs `build/d3d9.dll`. On
+This cross-compiles with mingw-w64 (`i686-w64-mingw32-g++` and `windres`). On
 Windows, run the same command from an MSYS2 MINGW32 shell. The version number is in `src/version.h`.
 
 Dear ImGui 1.91.9 is vendored in `third_party/imgui` (MIT, see its `LICENSE.txt`). Only the files the build uses
